@@ -1,5 +1,6 @@
 import {endpoint, publicKey} from './config.js';
 import {branchStock, checkedLabel, priceInfo, sortBranches, sourceUrl} from './stock.mjs';
+import {photoFor} from './part-photos.mjs';
 const $=id=>document.getElementById(id);
 const html=text=>String(text??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl=url=>{try{const u=new URL(url);return u.protocol==='https:'?html(u.href):'#'}catch{return '#'}};
@@ -21,7 +22,20 @@ let parts=[],shops=[],filter='All parts',currentPart=null,freeText='',sort='dist
 let stockRecords=[], onlyTwo=false;
 let directoryMode='austin';let localRows=[],geoSeq=0;let lastSearchToken=0;
 $('locationName').textContent=origin.label;
-const row=p=>'<button class="part-row" data-slug="'+html(p.slug)+'"><span class="category-icon">'+icon(catIcon(p))+'</span><span class="part-body"><strong>'+html(p.title)+'</strong><small>'+html(p.model)+'</small></span><span class="row-arrow" aria-hidden="true">›</span></button>';
+function productImage(p, photo, large=false) {
+  const frame = '<span class="part-image" aria-hidden="true">'+icon(catIcon(p));
+  if (!photo) return frame+'</span>';
+  return frame+'<img src="'+html(photo.url)+'" alt="" loading="'+(large?'eager':'lazy')+'" decoding="async" referrerpolicy="no-referrer"></span>';
+}
+document.addEventListener('error', event => {
+  const img=event.target;
+  if (img instanceof HTMLImageElement && img.closest('.part-image')) img.hidden=true;
+}, true);
+function row(p) {
+  return '<button class="part-row" data-slug="'+html(p.slug)+'">'+productImage(p,photoFor(p))+
+    '<span class="part-body"><strong>'+html(p.title)+'</strong><small>'+html(p.model)+'</small></span>'+
+    '<span class="row-arrow" aria-hidden="true">›</span></button>';
+}
 function browse(){currentPart=null;freeText='';$('results').hidden=true;$('browse').hidden=false;const categories=['All parts',...new Set(parts.map(category))];$('filterList').innerHTML=categories.map(x=>'<button class="filter" data-filter="'+html(x)+'" aria-pressed="'+(x===filter)+'">'+html(x)+'</button>').join('');const matched=parts.filter(p=>filter==='All parts'||category(p)===filter);$('count').textContent=matched.length+' parts';$('catalogList').innerHTML=matched.map(row).join('')||'<div class="empty">Catalog is loading.</div>'}
 function showResults(markup,scroll=true){$('browse').hidden=true;$('results').hidden=false;$('results').innerHTML='<button class="back" data-back>'+icon('back')+'All plumbing parts</button>'+markup;if(scroll){$('results').scrollIntoView({block:'start'});$('results').focus({preventScroll:true})}}
 function privateRecord(p){let ids=readLocal('recent',[]).filter(x=>x!==p.slug);saveLocal('recent',[p.slug,...ids].slice(0,12));const params='?device_id=eq.'+device+'&part_slug=eq.'+encodeURIComponent(p.slug);
@@ -105,7 +119,32 @@ function supplierCards(p,query) {
   const trip='<details class="extras" '+(sort==='trip'?'open':'')+'><summary>Trip cost estimate</summary><div class="result-tools"><label>Vehicle cost per mile $ <input id="rate" type="number" min="0" max="20" step=".01" value="'+rate+'"></label><span>Estimate uses twice the straight-line distance.</span></div></details>';
   return heading+filters+notice+cards+trip;
 }
-function detail(p,record=true,scroll=true){currentPart=p;freeText='';if(record)privateRecord(p);showResults('<div class="result-box"><span class="kicker dark">PART MATCH</span><h2>'+html(p.title)+'</h2><span class="model">'+html(p.model)+'</span><p>'+html(p.fit_note)+'</p></div>'+supplierCards(p,p.model),scroll);if($('sort'))$('sort').value=sort;$('lookupStatus').textContent=p.title+', supplier comparison ready.'}
+function detail(p,record=true,scroll=true) {
+  currentPart=p;
+  freeText='';
+  if(record) privateRecord(p);
+  const photo=photoFor(p);
+  const image=photo?'<button class="detail-photo" id="enlargePart" aria-label="Enlarge photo of '+html(p.model)+'">'+
+    productImage(p,photo,true)+'<span class="enlarge-icon" aria-hidden="true">'+icon('search')+'</span></button>':'';
+  const info='<div><h2>'+html(p.title)+'</h2><span class="model">'+html(p.model)+'</span><p>'+html(p.fit_note)+'</p></div>';
+  showResults('<div class="result-box match-box">'+image+info+'</div>'+supplierCards(p,p.model),scroll);
+  if ($('sort')) $('sort').value=sort;
+  if (photo) $('enlargePart').onclick=()=>openPartImage(p,photo);
+  $('lookupStatus').textContent=p.title+', supplier comparison ready.';
+}
+function openPartImage(p,photo) {
+  const dialog=$('partImageDialog');
+  const image=$('fullPartImage');
+  $('partImageTitle').textContent=p.title;
+  $('partImageModel').textContent=p.model;
+  $('partImageError').hidden=true;
+  image.hidden=false;
+  image.alt=p.model+' '+p.title;
+  image.onerror=()=>{image.hidden=true;$('partImageError').hidden=false};
+  image.src=photo.url;
+  $('partImageSource').href=photo.source;
+  dialog.showModal();
+}
 function search(q,scroll=true){q=q.trim();if(!q){browse();$('query').focus();return}const list=parts.map(p=>({p,n:score(p,q)})).filter(x=>x.n>0).sort((a,b)=>b.n-a.n);if(list.length===1||list[0]?.n===100&&list[1]?.n!==100){detail(list[0].p,true,scroll);return}freeText=q;currentPart=null;
 const candidates=list.length?'<div class="section-head"><h2>Matching parts</h2><span class="count">'+list.length+' matches</span></div><div class="catalog-list search-list">'+list.map(v=>row(v.p)).join('')+'</div>':'';
 showResults(candidates+'<div class="result-box"><span class="kicker dark">SUPPLIER SEARCH</span><h2>'+html(q)+'</h2><p>'+(list.length?'Choose a matching part above, or check suppliers for your search.':'No catalog match yet. Search the retailers directly or call a nearby counter.')+'</p></div>'+supplierCards(null,q),scroll);if($('sort'))$('sort').value=sort;}
@@ -159,7 +198,10 @@ async function reloadEvidence() {
       db('suppliers','?select=*&order=retailer'),
       db('pickup','?select=*&order=checked_at.desc&limit=1000')
     ]);
-    parts=items; shops=branches.filter(x=>retailers.includes(x.retailer)); stockRecords=checks;
+    // Keep the catalog in place when the saved directory finishes loading.
+    const positions=new Map(parts.map((part,index)=>[part.slug,index]));
+    parts=items.sort((a,b)=>(positions.get(a.slug)??Infinity)-(positions.get(b.slug)??Infinity) || a.title.localeCompare(b.title));
+    shops=branches.filter(x=>retailers.includes(x.retailer)); stockRecords=checks;
     if(currentPart)currentPart=parts.find(p=>p.slug===currentPart.slug)??currentPart;
     if(!currentPart&&!freeText)browse();else repaint();
   })().catch(()=>{}).finally(()=>{updating=null});

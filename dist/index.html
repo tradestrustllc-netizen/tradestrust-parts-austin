@@ -22,7 +22,7 @@
 <div class="wrap content">
 <div id="lookupStatus" class="sr" role="status"></div>
 <section id="results" hidden tabindex="-1"></section>
-<section id="browse"><div class="section-head"><div><div class="kicker dark"><span></span> FIELD CATALOG</div><h2>Browse plumbing parts</h2></div><span id="count" class="count"></span></div>
+<section id="browse"><div class="section-head"><h2>Browse plumbing parts</h2><span id="count" class="count"></span></div>
 <div id="filterList" class="filters" aria-label="Filter by part type"></div><div id="catalogList" class="catalog-list" aria-live="polite"></div>
 </section>
 <section class="providers"><span>Supplier directory</span><strong>Lowe’s</strong><strong>Home Depot</strong><strong>Ferguson</strong><strong>Ace Hardware</strong></section>
@@ -31,4 +31,5 @@
 <dialog id="locationDialog"><form method="dialog" class="dialog-top"><h2>Job location</h2><button class="icon-btn" aria-label="Close">×</button></form><p>Set your job location to compare nearby supply counters.</p><button id="gps" class="action"><i data-icon="crosshair"></i>Use my location</button><form id="zipForm" class="zip-form"><label for="zip">US ZIP code</label><div><input id="zip" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" placeholder="78701" required><button class="primary">Use ZIP</button></div></form><p id="geoStatus" role="status"></p></dialog>
 <dialog id="photoDialog"><form method="dialog" class="dialog-top"><h2>Identify from photo</h2><button class="icon-btn" aria-label="Close">×</button></form><p>Choose a clear photo of the part or its label. A visible model number gives the closest match.</p><input id="file" type="file" accept="image/*" aria-label="Choose a plumbing part photo"><img id="photoPreview" alt="Selected plumbing part" hidden><p id="photoStatus" role="status"></p><div id="photoMatches"></div><form id="photoTextForm" hidden><label for="photoText">Confirm or edit the search</label><div class="zip-form-row"><input id="photoText" maxlength="140"><button class="primary">Search</button></div></form></dialog>
 <dialog id="historyDialog"><form method="dialog" class="dialog-top"><h2>Recent searches</h2><button class="icon-btn" aria-label="Close">×</button></form><p>Parts you’ve opened on this device.</p><div id="historyList"></div></dialog>
+<dialog id="partImageDialog" aria-labelledby="partImageTitle"><form method="dialog" class="dialog-top"><h2 id="partImageTitle">Part photo</h2><button class="icon-btn" aria-label="Close photo">×</button></form><div class="full-photo"><img id="fullPartImage" alt="" referrerpolicy="no-referrer"><p id="partImageError" hidden>The photo is unavailable. Open the source to see the part.</p></div><div class="photo-credit"><strong id="partImageModel"></strong><a id="partImageSource" target="_blank" rel="noopener noreferrer">Photo source</a></div></dialog>
 <script type="module" src="app.js"></script></body></html>
