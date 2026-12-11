@@ -4,7 +4,7 @@ create table public.parts_locator_pickup (
   store_id text not null check (length(trim(store_id)) > 0),
   manufacturer text not null,
   part_number text not null,
-  fulfillment text not null check (fulfillment in ('on_hand','sold_out','ship_to_store','unverified')),
+  fulfillment text not null check (fulfillment in ('on_hand','sold_out','ship_to_store','pickup_unavailable','unverified')),
   quantity integer check (quantity >= 0),
   pickup_price numeric(10,2) check (pickup_price >= 0),
   source_url text not null check (source_url like 'https://%'),
@@ -13,7 +13,7 @@ create table public.parts_locator_pickup (
   check (
     (fulfillment='on_hand' and (quantity is null or quantity >= 1))
     or (fulfillment='sold_out' and quantity = 0 and quantity is not null)
-    or (fulfillment in ('ship_to_store','unverified') and quantity is null)
+    or (fulfillment in ('ship_to_store','pickup_unavailable','unverified') and quantity is null)
   )
 );
 alter table public.parts_locator_pickup enable row level security;

@@ -1,4 +1,5 @@
 import {endpoint, publicKey} from './config.js';
+import {branchStock, checkedLabel, priceInfo, sortBranches, sourceUrl} from './stock.mjs';
 const $=id=>document.getElementById(id);
 const html=text=>String(text??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl=url=>{try{const u=new URL(url);return u.protocol==='https:'?html(u.href):'#'}catch{return '#'}};
@@ -17,6 +18,7 @@ let device=readLocal('device',null);if(!device){device=crypto.randomUUID();saveL
 const baseHeaders={apikey:publicKey,'x-parts-device':device};
 async function db(table,qs='',options={}){const r=await fetch(endpoint+'/rest/v1/parts_locator_'+table+qs,{...options,headers:{...baseHeaders,...options.headers},signal:AbortSignal.timeout(6500)});if(!r.ok)throw new Error(String(r.status));return r.status===204||options.method?null:r.json()}
 let parts=[],shops=[],filter='All parts',currentPart=null,freeText='',sort='distance',origin=readLocal('origin',{lat:30.2672,lng:-97.7431,label:'Austin, TX',default:true}),rate=Number(readLocal('rate',0.70));
+let stockRecords=[], onlyTwo=false;
 let directoryMode='austin';let localRows=[],geoSeq=0;let lastSearchToken=0;
 $('locationName').textContent=origin.label;
 const row=p=>'<button class="part-row" data-slug="'+html(p.slug)+'"><span class="category-icon">'+icon(catIcon(p))+'</span><span class="part-body"><strong>'+html(p.title)+'</strong><small>'+html(p.model)+'</small></span><span class="row-arrow" aria-hidden="true">›</span></button>';
@@ -30,25 +32,117 @@ const miles=(a,b)=>{const rad=n=>n*Math.PI/180;const x=Math.sin(rad(b.lat-a.lat)
 const searchLink=(name,q)=>({'Home Depot':'https://www.homedepot.com/s/','Lowe’s':'https://www.lowes.com/search?searchTerm=','Ferguson':'https://www.ferguson.com/search?searchKey=','Ace Hardware':'https://www.acehardware.com/search?query='}[name])+encodeURIComponent(q);
 const maps=(q)=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
 const external=(url,label,ic='link')=>'<a class="chip-link" target="_blank" rel="noopener noreferrer" href="'+safeUrl(url)+'">'+icon(ic)+html(label)+'</a>';
-function supplierCards(p,query){const rows=(directoryMode==='austin'?shops:localRows).map(s=>({...s,dist:miles(origin,s),offer:p?.offers.find(v=>v.retailer===s.retailer)}));
-rows.sort((a,b)=>{const cost=s=>(typeof s.offer?.price==='number'?s.offer.price:Infinity)+(sort==='trip'?2*s.dist*rate:0);return sort==='distance'?a.dist-b.dist:cost(a)-cost(b)||a.dist-b.dist});
-const formal=directoryMode==='austin'||rows.length>0;
-const selector='<div class="result-head"><h3>Supplier comparison</h3><label>Sort <select id="sort"><option value="distance">Nearest first</option><option value="price">Lowest part price</option><option value="trip">Part + trip estimate</option></select></label></div>';
-let cards=rows.map(s=>{const o=s.offer,isPrice=typeof o?.price==='number';const dir=s.address?'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(s.address):'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(s.lat+','+s.lng);
-return '<article class="supplier"><div><strong>'+html(s.retailer)+'</strong><p class="muted">'+html(s.branch||'Nearby branch')+' · '+s.dist.toFixed(1)+' mi</p><p class="muted">'+html(s.address||'See map for branch details')+'</p></div><div class="price"><b>'+(isPrice?dollars(o.price):'Call for price')+'</b>'+(isPrice?'<small>Online reference</small>':'')+'</div><div class="shop-actions">'+(s.phone?'<a class="chip-link" href="tel:'+html(s.phone.replace(/[^+0-9]/g,''))+'">'+icon('phone')+'Call</a>':'')+external(dir,'Directions','route')+external(o?.url||searchLink(s.retailer,query),o?'View listing':'Search retailer')+'</div>'+(o?.detail?'<p class="muted">'+html(o.detail)+'</p>':'')+(sort==='trip'&&isPrice?'<p class="muted">Est. part + round trip '+dollars(o.price+2*s.dist*rate)+'</p>':'')+'</article>'}).join('');
-if(!formal){cards='<p class="empty">'+(directoryMode==='loading'?'Looking for nearby branches…':'Find these suppliers near your job location.')+'</p>'+retailers.map(n=>'<article class="supplier"><div><strong>'+html(n)+'</strong><p class="muted">'+html(origin.label)+'</p></div><div class="price"><b>'+(typeof p?.offers.find(v=>v.retailer===n)?.price==='number'?dollars(p.offers.find(v=>v.retailer===n).price):'Check price')+'</b></div><div class="shop-actions">'+external(maps(n+' near '+origin.lat+','+origin.lng),'Find near me','pin')+external(p?.offers.find(v=>v.retailer===n)?.url||searchLink(n,query),'View retailer')+'</div></article>').join('')}
-const baseNote=origin.default?'Distances from central Austin. Set your job location for a closer estimate.':'Distances are straight-line estimates from '+origin.label+'.';
-return selector+'<p class="section-note">'+html(baseNote)+' Prices are public references checked Dec 10. Call the branch to confirm stock and pickup price.</p>'+cards+(formal?'<details class="extras" '+(sort==='trip'?'open':'')+'><summary>Trip cost estimate</summary><div class="result-tools"><label>Vehicle cost per mile $ <input id="rate" type="number" min="0" max="20" step=".01" value="'+rate+'"></label><span>Round-trip estimate uses straight-line mileage.</span></div></details>':'')}
+function storePhone(value) {
+  const raw = String(value || '').replace(/[^0-9]/g,'');
+  const digits = raw.length===11 && raw[0]==='1' ? raw.slice(1) : raw;
+  if (digits.length!==10) return null;
+  return {href:'tel:+1'+digits, label:'('+digits.slice(0,3)+') '+digits.slice(3,6)+'-'+digits.slice(6)};
+}
+function offerFor(p,retailer) {
+  const offer = p?.offers?.find(o=>o.retailer===retailer);
+  return offer && sourceUrl(retailer,offer.url) ? offer : null;
+}
+function onlineLine(info,name) {
+  if (!info || info.value==null || !info.stamp) return '';
+  const label = info.related ? 'Comparable item online' : name+' online';
+  return '<div class="published-price"><b>'+html(dollars(info.value))+'</b> '+html(label)+
+    '<small>'+(info.current?'Checked ':'Last published ')+html(checkedLabel(info.stamp))+
+    (info.branch?' · '+html(info.branch)+' selected':'')+'</small></div>';
+}
+function buildSupplierRow(p,store) {
+  const offer=offerFor(p,store.retailer);
+  return {store,dist:miles(origin,store),offer,price:priceInfo(offer,p),stock:branchStock(p,store,stockRecords)};
+}
+function storeCard(row,p,query) {
+  const {store:s,stock,price,offer,dist}=row;
+  const phone=storePhone(s.phone);
+  const directions='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(s.address || s.lat+','+s.lng);
+  const homeOffer=s.retailer==='Ferguson'?offerFor(p,'Ferguson Home'):null;
+  const homePrice=priceInfo(homeOffer,p);
+  const productUrl=stock.source || offer?.url;
+  const pricePanel=(stock.pickupPrice!=null?'<div class="pickup-price"><b>'+dollars(stock.pickupPrice)+'</b> Online pickup price at this branch</div>':'')+
+    onlineLine(price,s.retailer)+onlineLine(homePrice,'Ferguson Home');
+  const when=stock.checked ? (stock.kind==='available'||stock.kind==='empty'?'Inventory verified ':'Last checked ')+checkedLabel(stock.checked) : 'No verified pickup time';
+  const productLabel=offer?.match==='related'&&!stock.source?'Comparable product':'Product page';
+  return '<article class="supplier stock-card"><div class="branch-info"><strong>'+html(s.retailer)+'</strong>'+
+    '<p class="branch-name">'+html(s.branch||'Nearby store')+(s.store_id?' · #'+html(s.store_id):'')+'</p>'+
+    '<p class="muted">'+html(s.address||'Address unavailable')+'</p>'+
+    '<p class="distance-line">'+html(dist.toFixed(1))+' mi · straight-line</p>'+
+    '<p class="phone-line">'+(phone?'<a href="'+phone.href+'">'+icon('phone')+html(phone.label)+'</a>':'Phone unavailable')+'</p></div>'+
+    '<div class="stock-and-price"><span class="stock-tag '+stock.kind+'">'+html(stock.label)+'</span>'+
+    '<small class="checked">'+html(when)+'</small>'+
+    (pricePanel||'<div class="muted no-price">Price unverified</div>')+'</div>'+
+    '<div class="shop-actions">'+external(directions,'Directions','route')+
+    (productUrl?external(productUrl,productLabel):external(searchLink(s.retailer,query),'Search retailer'))+
+    (sourceUrl(s.retailer,s.source_url)?external(s.source_url,'Store details','pin'):'')+
+    (homePrice?external(homePrice.url,'Ferguson Home price'):'')+'</div>'+
+    (offer?.match==='related'?'<p class="muted">Comparable listing: '+html(offer.detail)+'. Confirm the model.</p>':'')+
+    (sort==='trip' && (stock.pickupPrice!=null || (price?.current&&!price.related&&price.value!=null))?
+      '<p class="muted">Estimated part + round trip '+dollars((stock.pickupPrice??price.value)+2*dist*rate)+'</p>':'')+'</article>';
+}
+function supplierCards(p,query) {
+  const candidates=directoryMode==='austin'?shops:localRows;
+  const rows=sortBranches(candidates.map(s=>buildSupplierRow(p,s)),sort,rate);
+  const confirmed=rows.filter(r=>r.stock.rank===0).length;
+  const visible=onlyTwo&&p?rows.filter(r=>r.stock.rank===0):rows;
+  const base=origin.default?'Distances from central Austin.':'Distances from '+origin.label+'.';
+  const heading='<div class="result-head"><h3>Supplier comparison</h3></div>';
+  const filters='<div class="stock-controls">'+(p?'<label><input id="onlyTwo" type="checkbox" '+(onlyTwo?'checked':'')+'> 2+ confirmed ('+confirmed+')</label>':'')+
+    '<label>Other stores <select id="sort"><option value="distance">Nearest first</option><option value="price">Lowest price</option><option value="trip">Part + trip estimate</option></select></label></div>';
+  const notice='<p class="section-note">'+html(base)+' Stores with 2+ confirmed units come first, nearest first. Pickup checks expire after 2 hours.</p>';
+  if (!candidates.length) {
+    const links=retailers.map(name=>{
+      const offer=offerFor(p,name);
+      const home=name==='Ferguson'?priceInfo(offerFor(p,'Ferguson Home'),p):null;
+      return '<article class="supplier"><div><strong>'+html(name)+'</strong><p class="muted">Choose a physical store to check pickup.</p></div><div>'+
+        onlineLine(priceInfo(offer,p),name)+onlineLine(home,'Ferguson Home')+'</div><div class="shop-actions">'+
+        external(maps(name+' near '+origin.lat+','+origin.lng),'Find store','pin')+
+        external(offer?.url||searchLink(name,query),offer?'Product page':'Search retailer')+(home?external(home.url,'Ferguson Home price'):'')+'</div></article>';
+    }).join('');
+    return heading+'<p class="empty">'+(directoryMode==='loading'?'Looking for nearby branches…':'No branch details available for this location.')+'</p>'+links;
+  }
+  const cards=visible.map(r=>storeCard(r,p,query)).join('') || '<p class="empty">No nearby store currently has two verified units for this part. Clear the filter to see other stores.</p>';
+  const trip='<details class="extras" '+(sort==='trip'?'open':'')+'><summary>Trip cost estimate</summary><div class="result-tools"><label>Vehicle cost per mile $ <input id="rate" type="number" min="0" max="20" step=".01" value="'+rate+'"></label><span>Estimate uses twice the straight-line distance.</span></div></details>';
+  return heading+filters+notice+cards+trip;
+}
 function detail(p,record=true,scroll=true){currentPart=p;freeText='';if(record)privateRecord(p);showResults('<div class="result-box"><span class="kicker dark">PART MATCH</span><h2>'+html(p.title)+'</h2><span class="model">'+html(p.model)+'</span><p>'+html(p.fit_note)+'</p></div>'+supplierCards(p,p.model),scroll);if($('sort'))$('sort').value=sort;$('lookupStatus').textContent=p.title+', supplier comparison ready.'}
 function search(q,scroll=true){q=q.trim();if(!q){browse();$('query').focus();return}const list=parts.map(p=>({p,n:score(p,q)})).filter(x=>x.n>0).sort((a,b)=>b.n-a.n);if(list.length===1||list[0]?.n===100&&list[1]?.n!==100){detail(list[0].p,true,scroll);return}freeText=q;currentPart=null;
 const candidates=list.length?'<div class="section-head"><h2>Matching parts</h2><span class="count">'+list.length+' matches</span></div><div class="catalog-list search-list">'+list.map(v=>row(v.p)).join('')+'</div>':'';
 showResults(candidates+'<div class="result-box"><span class="kicker dark">SUPPLIER SEARCH</span><h2>'+html(q)+'</h2><p>'+(list.length?'Choose a matching part above, or check suppliers for your search.':'No catalog match yet. Search the retailers directly or call a nearby counter.')+'</p></div>'+supplierCards(null,q),scroll);if($('sort'))$('sort').value=sort;}
 function repaint(){if(currentPart)detail(currentPart,false,false);else if(freeText)search(freeText,false)}
 function chooseLocation(o){origin=o;saveLocal('origin',o);$('locationName').textContent=o.label;$('locationDialog').close();refreshDirectory();repaint()}
-async function refreshDirectory(){const seq=++geoSeq;localRows=[];if(miles(origin,{lat:30.2672,lng:-97.7431})<=32){directoryMode='austin';return}directoryMode='loading';try{const {lat,lng}=origin;const q='[out:json][timeout:12];nwr(around:45000,'+lat+','+lng+')[~"^(brand|name)$"~"Home Depot|Lowe.s|Lowes|Ferguson|Ace Hardware",i];out center tags 65;';const r=await fetch('https://overpass-api.de/api/interpreter?data='+encodeURIComponent(q),{signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error();const data=await r.json();if(seq!==geoSeq)return;const seen=new Set();localRows=data.elements.map(el=>{const t=el.tags||{},name=(t.brand||'')+' '+(t.name||'');const retailer=/home depot/i.test(name)?'Home Depot':/lowe.s|lowes/i.test(name)?'Lowe’s':/ferguson/i.test(name)?'Ferguson':/ace hardware/i.test(name)?'Ace Hardware':null;const pos=el.center||el;const addr=[t['addr:housenumber'],t['addr:street'],t['addr:city'],t['addr:state'],t['addr:postcode']].filter(Boolean).join(' ');return {retailer,branch:t.name,lat:pos.lat,lng:pos.lon,phone:t.phone||t['contact:phone'],address:addr}}).filter(s=>{if(!s.retailer||!Number.isFinite(s.lat))return false;const k=s.retailer+':'+s.lat.toFixed(3)+':'+s.lng.toFixed(3);if(seen.has(k))return false;seen.add(k);return true}).sort((a,b)=>miles(origin,a)-miles(origin,b)).slice(0,12);directoryMode='local'}catch{if(seq!==geoSeq)return;directoryMode='links'}repaint()}
+async function refreshDirectory(){
+  const seq=++geoSeq;
+  const nearby=shops.filter(s=>miles(origin,s)<=32);
+  localRows=[];
+  if(miles(origin,{lat:30.2672,lng:-97.7431})<=32) { directoryMode='austin';return; }
+  localRows=nearby;
+  directoryMode='loading';
+  try{
+    const {lat,lng}=origin;
+    const q='[out:json][timeout:12];nwr(around:45000,'+lat+','+lng+')[~"^(brand|name)$"~"Home Depot|Lowe.s|Lowes|Ferguson|Ace Hardware",i];out center tags 65;';
+    const resp=await fetch('https://overpass-api.de/api/interpreter?data='+encodeURIComponent(q),{signal:AbortSignal.timeout(15000)});
+    if(!resp.ok)throw Error('Directory unavailable');
+    const data=await resp.json();
+    if(seq!==geoSeq)return;
+    const rows=[...nearby];
+    for(const el of data.elements) {
+      const t=el.tags||{}, name=(t.brand||'')+' '+(t.name||''), pos=el.center||el;
+      const retailer=/home depot/i.test(name)?'Home Depot':/lowe.s|lowes/i.test(name)?'Lowe’s':/ferguson/i.test(name)?'Ferguson':/ace hardware/i.test(name)?'Ace Hardware':null;
+      if(!retailer||!Number.isFinite(pos.lat)||!Number.isFinite(pos.lon))continue;
+      const location={lat:pos.lat,lng:pos.lon};
+      if(rows.some(s=>s.retailer===retailer&&miles(s,location)<0.12))continue;
+      const address=[t['addr:housenumber'],t['addr:street'],t['addr:city'],t['addr:state'],t['addr:postcode']].filter(Boolean).join(' ');
+      rows.push({retailer,branch:t.name,phone:t.phone||t['contact:phone'],address,...location});
+    }
+    localRows=rows.sort((a,b)=>miles(origin,a)-miles(origin,b));
+    directoryMode='local';
+  }catch{if(seq!==geoSeq)return; directoryMode=nearby.length?'local':'links';}
+  repaint();
+}
 $('searchForm').onsubmit=e=>{e.preventDefault();search($('query').value)};
 document.addEventListener('click',e=>{const a=e.target.closest('[data-slug],[data-filter],[data-back]');if(!a)return;if(a.hasAttribute('data-back')){browse();return}if(a.dataset.filter){filter=a.dataset.filter;browse();return}const p=parts.find(x=>x.slug===a.dataset.slug);if(!p)return;for(const d of document.querySelectorAll('dialog[open]'))d.close();$('query').value=p.model;detail(p)});
-document.addEventListener('change',e=>{if(e.target.id==='sort'){sort=e.target.value;repaint()}if(e.target.id==='rate'){const v=Number(e.target.value);if(Number.isFinite(v)&&v>=0&&v<=20){rate=v;saveLocal('rate',v);repaint()}}});
+document.addEventListener('change',e=>{if(e.target.id==='onlyTwo'){onlyTwo=e.target.checked;repaint()}if(e.target.id==='sort'){sort=e.target.value;repaint()}if(e.target.id==='rate'){const v=Number(e.target.value);if(Number.isFinite(v)&&v>=0&&v<=20){rate=v;saveLocal('rate',v);repaint()}}});
 $('historyButton').onclick=history;$('locationButton').onclick=()=>{$('geoStatus').textContent='';$('locationDialog').showModal()};
 $('gps').onclick=()=>{if(!navigator.geolocation){$('geoStatus').textContent='Enter a ZIP code to use this location.';return}$('geoStatus').textContent='Locating your device…';navigator.geolocation.getCurrentPosition(pos=>chooseLocation({lat:pos.coords.latitude,lng:pos.coords.longitude,label:'My location'}),()=>{$('geoStatus').textContent='Location unavailable. Enter your ZIP code instead.'},{timeout:9000,maximumAge:180000})};
 $('zipForm').onsubmit=async e=>{e.preventDefault();const z=$('zip').value.trim();$('geoStatus').textContent='Looking up ZIP code…';try{const r=await fetch('https://api.zippopotam.us/us/'+z,{signal:AbortSignal.timeout(5000)});if(!r.ok)throw Error();const a=(await r.json()).places[0];chooseLocation({lat:+a.latitude,lng:+a.longitude,label:a['place name']+', '+a['state abbreviation']+' '+z})}catch{const zipFallback={'78701':[30.271,-97.743],'78727':[30.426,-97.72],'78723':[30.313,-97.687],'78757':[30.351,-97.733],'78758':[30.383,-97.705]};if(zipFallback[z])chooseLocation({lat:zipFallback[z][0],lng:zipFallback[z][1],label:'Austin, TX '+z});else $('geoStatus').textContent='Could not locate that ZIP. Try again or use your device location.'}};
@@ -56,5 +150,29 @@ $('photoButton').onclick=()=>{$('photoDialog').showModal()};
 $('file').onchange=async()=>{const f=$('file').files[0];if(!f)return;const token=++lastSearchToken;$('photoMatches').innerHTML='';$('photoTextForm').hidden=false;$('photoText').value='';$('photoStatus').textContent='Reading the photo…';try{const m=await import('./photo.js');await m.identify(f,{parts,score,showText:s=>{if(token===lastSearchToken)$('photoText').value=s},status:s=>{if(token===lastSearchToken)$('photoStatus').textContent=s},matches:ps=>{if(token===lastSearchToken)$('photoMatches').innerHTML=ps.map(row).join('')},preview:$('photoPreview')})}catch{$('photoStatus').textContent='Photo tools could not load. Enter the model number or a short description below.'}};
 $('photoTextForm').onsubmit=e=>{e.preventDefault();const q=$('photoText').value.trim();if(!q)return;$('query').value=q;$('photoDialog').close();search(q)};
 document.querySelector('.brand').onclick=e=>{e.preventDefault();$('query').value='';filter='All parts';browse();window.scrollTo(0,0)};
-async function init(){const snapshot=await fetch('./catalog.json').then(r=>r.json());parts=snapshot.parts;shops=snapshot.suppliers;browse();refreshDirectory();try{const [p,s]=await Promise.all([db('catalog','?select=*&trade=eq.Plumbing&order=title'),db('suppliers','?select=*&order=retailer')]);if(p.length&&s.length){parts=p;shops=s.filter(x=>retailers.includes(x.retailer));if(!currentPart&&!freeText)browse();else repaint()}}catch{}}
+let updating=null;
+async function reloadEvidence() {
+  if (updating) return updating;
+  updating=(async()=>{
+    const [items,branches,checks]=await Promise.all([
+      db('catalog','?select=*&trade=eq.Plumbing&order=title'),
+      db('suppliers','?select=*&order=retailer'),
+      db('pickup','?select=*&order=checked_at.desc&limit=1000')
+    ]);
+    parts=items; shops=branches.filter(x=>retailers.includes(x.retailer)); stockRecords=checks;
+    if(currentPart)currentPart=parts.find(p=>p.slug===currentPart.slug)??currentPart;
+    if(!currentPart&&!freeText)browse();else repaint();
+  })().catch(()=>{}).finally(()=>{updating=null});
+  return updating;
+}
+async function init(){
+  const [snapshot,checks]=await Promise.all([
+    fetch('./catalog.json').then(r=>r.json()),
+    fetch('./pickup.json').then(r=>r.ok?r.json():[]).catch(()=>[])
+  ]);
+  parts=snapshot.parts;shops=snapshot.suppliers;stockRecords=checks;browse();refreshDirectory();
+  await reloadEvidence();
+  setInterval(()=>{if(document.visibilityState==='visible'){repaint();reloadEvidence()}},60000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){repaint();reloadEvidence()}});
+}
 init().catch(()=>{$('catalogList').innerHTML='<div class="empty">Could not load the catalog. Refresh to try again.</div>'});

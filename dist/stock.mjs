@@ -22,6 +22,19 @@ export function sourceUrl(retailer, url) {
       && (parsed.hostname === base || parsed.hostname === 'www.' + base) ? parsed.href : null;
   } catch { return null; }
 }
+function productSource(retailer,url) {
+  const safe=sourceUrl(retailer,url);
+  if (!safe) return null;
+  const path=new URL(safe).pathname;
+  const patterns={
+    'Home Depot':/^\/p\/(?:[^/]+\/)?\d+\/?$/i,
+    'Lowe’s':/^\/pd\/[^/]+\/\d+\/?$/i,
+    'Ferguson':/^\/product\/.+?\/\d+\.html$/i,
+    'Ace Hardware':/^\/(?:p\/|departments\/.+?\/)\d+\/?$/i,
+    'Ferguson Home':/^\/[^/]+\/s\d+\/?$/i
+  };
+  return patterns[retailer]?.test(path) ? safe : null;
+}
 function isAgeWithin(checkedAt, now, maxAge) {
   const checked = Date.parse(checkedAt);
   return Number.isFinite(checked) && checked <= now && now - checked < maxAge;
@@ -30,7 +43,7 @@ export function branchStock(part, store, observations, now = Date.now()) {
   const unknown = {rank:2, label:'Store stock unverified', checked:null, pickupPrice:null, source:null, kind:'unknown'};
   if (!part || !store.slug || !store.store_id) return unknown;
   const matching = observations.filter(r => r.part_slug === part.slug && r.supplier_slug === store.slug
-    && r.store_id === store.store_id && exactPart(r,part) && sourceUrl(store.retailer,r.source_url)
+    && r.store_id === store.store_id && exactPart(r,part) && productSource(store.retailer,r.source_url)
     && Number.isFinite(Date.parse(r.checked_at)) && Date.parse(r.checked_at) <= now);
   const r = matching.sort((a,b)=>Date.parse(b.checked_at)-Date.parse(a.checked_at))[0];
   if (!r) return unknown;
@@ -46,11 +59,12 @@ export function branchStock(part, store, observations, now = Date.now()) {
       pickupPrice:Number.isFinite(r.pickup_price) && r.pickup_price >= 0 ? r.pickup_price : null};
   }
   if (r.fulfillment === 'sold_out' && exact && r.quantity === 0) return {...base, rank:4, label:'0 units at this store', kind:'empty'};
+  if (r.fulfillment === 'pickup_unavailable' && r.quantity == null) return {...base,rank:4,label:'Pickup unavailable · count undisclosed',kind:'empty'};
   if (r.fulfillment === 'ship_to_store' && r.quantity == null) return {...base, rank:3, label:'Ships to store · shelf stock unverified', kind:'shipping'};
   return {...base,label:'Local quantity unconfirmed'};
 }
 export function priceInfo(offer,part,now = Date.now()) {
-  if (!offer || !sourceUrl(offer.retailer,offer.url)) return null;
+  if (!offer || !productSource(offer.retailer,offer.url)) return null;
   if (offer.retailer === 'Ferguson Home' && !exactPart(offer,part)) return null;
   const value = Number.isFinite(offer.price) && offer.price >= 0 ? offer.price : null;
   const stamp = offer.checked_at || offer.checked_on;

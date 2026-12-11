@@ -21,22 +21,47 @@
           "retailer": "Home Depot",
           "price": 71.68,
           "url": "https://www.homedepot.com/p/202059049",
-          "detail": "Moen 1222"
+          "detail": "Moen 1222",
+          "checked_on": "2026-12-10",
+          "match": "exact"
         },
         {
           "retailer": "Lowe’s",
           "price": 71.98,
           "url": "https://www.lowes.com/pd/moen-1-handle-brass-and-plastic-tub-shower-valve-cartridge/3306744",
-          "detail": "Moen 1222"
+          "detail": "Moen 1222",
+          "match": "exact",
+          "manufacturer": "Moen",
+          "part_number": "1222",
+          "checked_at": "2026-12-11T00:57:00Z",
+          "price_source_store": "Central Austin #1727"
         },
         {
           "retailer": "Ace Hardware",
           "price": 71.99,
-          "url": "https://www.acehardware.com/p/4201570",
-          "detail": "Moen 1222"
+          "url": "https://www.acehardware.com/departments/plumbing/faucet-and-faucet-repair/faucet-stems-and-cartridges/4201570",
+          "detail": "Moen 1222",
+          "match": "exact",
+          "manufacturer": "Moen",
+          "part_number": "1222",
+          "checked_at": "2026-12-11T00:58:29Z",
+          "price_source_store": "Breed & Co Central #19140"
+        },
+        {
+          "retailer": "Ferguson",
+          "detail": "Moen 1222",
+          "url": "https://www.ferguson.com/product/moen-posi-temp-cartridge-m1222/171373.html",
+          "match": "exact",
+          "price": 71.69,
+          "manufacturer": "Moen",
+          "part_number": "1222",
+          "checked_at": "2026-12-11T01:14:10Z",
+          "price_source_store": "Airport Boulevard #1263"
         }
       ],
-      "fit_note": "For Moen Posi-Temp valves. Confirm the existing valve family before pickup."
+      "fit_note": "For Moen Posi-Temp valves. Confirm the existing valve family before pickup.",
+      "manufacturer": "Moen",
+      "part_number": "1222"
     },
     {
       "slug": "sure-vent",
@@ -61,16 +86,28 @@
           "retailer": "Lowe’s",
           "price": 30.02,
           "url": "https://www.lowes.com/pd/Oatey-Oatey-Sure-Vent-1-5-in-20-Branch-8-Stack-DFU-Air-Admittance-Valve-Installation-Kit/5015754713",
-          "detail": "Oatey 39239 kit"
+          "detail": "Oatey 39239 kit",
+          "match": "exact",
+          "manufacturer": "Oatey",
+          "part_number": "39239",
+          "checked_at": "2026-12-11T00:59:04Z",
+          "price_source_store": "Central Austin #1727"
         },
         {
           "retailer": "Ace Hardware",
-          "price": 35.99,
+          "price": 36.99,
           "url": "https://www.acehardware.com/departments/plumbing/sinks/sink-parts-and-repair/4509683",
-          "detail": "Oatey 39239 kit"
+          "detail": "Oatey 39239 kit",
+          "match": "exact",
+          "manufacturer": "Oatey",
+          "part_number": "39239",
+          "checked_at": "2026-12-11T00:59:00Z",
+          "price_source_store": "Breed & Co Central #19140"
         }
       ],
-      "fit_note": "Tubular installation kit. Match the drain connection and required vent capacity."
+      "fit_note": "Tubular installation kit. Match the drain connection and required vent capacity.",
+      "manufacturer": "Oatey",
+      "part_number": "39239"
     },
     {
       "slug": "sharkbite-half",
@@ -94,22 +131,50 @@
           "retailer": "Home Depot",
           "price": 9.87,
           "url": "https://www.homedepot.com/p/323667924",
-          "detail": "Max UR008A"
+          "detail": "Max UR008A",
+          "checked_on": "2026-12-10",
+          "match": "exact"
         },
         {
           "retailer": "Lowe’s",
           "price": 9.36,
           "url": "https://www.lowes.com/pd/SharkBite-1-2-in-Push-to-Connect-x-1-2-in-Push-to-Connect-dia-Coupling-Push-Fitting/1000182555",
-          "detail": "Comparable ½-inch coupling; verify generation"
+          "detail": "Comparable ½-inch coupling; verify generation",
+          "checked_on": "2026-12-10",
+          "match": "related"
+        },
+        {
+          "retailer": "Ace Hardware",
+          "detail": "SharkBite UR008A",
+          "url": "https://www.acehardware.com/departments/plumbing/pipe-fittings/push-fittings/4319828",
+          "match": "exact",
+          "price": 11.99,
+          "manufacturer": "SharkBite",
+          "part_number": "UR008A",
+          "checked_at": "2026-12-11T01:01:06Z",
+          "price_source_store": "Breed & Co Central #19140"
+        },
+        {
+          "retailer": "Ferguson",
+          "detail": "SharkBite UR008A",
+          "url": "https://www.ferguson.com/product/sharkbite-max-1%2F2-x-1%2F2-sharkbite-max-coupling-sur008a/14362662.html",
+          "match": "exact",
+          "price": 8.08,
+          "manufacturer": "SharkBite",
+          "part_number": "UR008A",
+          "checked_at": "2026-12-11T01:02:04Z",
+          "price_source_store": "Airport Boulevard #1263"
         }
       ],
-      "fit_note": "Straight ½-inch coupling. Check the pipe material, size and fitting generation."
+      "fit_note": "Straight ½-inch coupling. Check the pipe material, size and fitting generation.",
+      "manufacturer": "SharkBite",
+      "part_number": "UR008A"
     },
     {
       "slug": "fill-valve",
       "trade": "Plumbing",
       "title": "Brass-shank toilet fill valve",
-      "model": "Fluidmaster 400A",
+      "model": "Fluidmaster 400A-036-T15",
       "keywords": [
         "fluidmaster",
         "400a",
@@ -124,16 +189,25 @@
           "retailer": "Home Depot",
           "price": 17.78,
           "url": "https://www.homedepot.com/p/313615766",
-          "detail": "400A-036-T15, brass shank"
+          "detail": "400A-036-T15, brass shank",
+          "checked_on": "2026-12-10",
+          "match": "exact"
         },
         {
           "retailer": "Lowe’s",
-          "price": 15.43,
+          "price": 18.31,
           "url": "https://www.lowes.com/pd/Fluidmaster-400A-Universal-Toilet-Fill-Valve-with-Brass-Shank/5001422907",
-          "detail": "400A, brass shank"
+          "detail": "400A, brass shank",
+          "match": "exact",
+          "manufacturer": "Fluidmaster",
+          "part_number": "400A-036-T15",
+          "checked_at": "2026-12-11T00:59:22Z",
+          "price_source_store": "Central Austin #1727"
         }
       ],
-      "fit_note": "Check tank clearance and shank length against the existing fill valve."
+      "fit_note": "Check tank clearance and shank length against the existing fill valve.",
+      "manufacturer": "Fluidmaster",
+      "part_number": "400A-036-T15"
     },
     {
       "slug": "kohler-canister",
@@ -154,16 +228,47 @@
           "retailer": "Home Depot",
           "price": 7.98,
           "url": "https://www.homedepot.com/p/202524230",
-          "detail": "Kohler GP1059291"
+          "detail": "Kohler GP1059291",
+          "checked_on": "2026-12-10",
+          "match": "exact"
         },
         {
           "retailer": "Lowe’s",
           "price": 8.78,
           "url": "https://www.lowes.com/pd/KOHLER-3-38-in-Yellow-Plastic-Universal-Fit-Flush-Valve-Seal/3508524",
-          "detail": "Kohler GP1059291"
+          "detail": "Kohler GP1059291",
+          "match": "exact",
+          "manufacturer": "Kohler",
+          "part_number": "GP1059291",
+          "checked_at": "2026-12-11T00:58:11Z",
+          "price_source_store": "Central Austin #1727"
+        },
+        {
+          "retailer": "Ace Hardware",
+          "detail": "Kohler GP1059291",
+          "url": "https://www.acehardware.com/departments/plumbing/toilets/toilet-repair-parts/4394813",
+          "match": "exact",
+          "price": 9.99,
+          "manufacturer": "Kohler",
+          "part_number": "GP1059291",
+          "checked_at": "2026-12-11T01:01:11Z",
+          "price_source_store": "Breed & Co Central #19140"
+        },
+        {
+          "retailer": "Ferguson",
+          "detail": "Kohler GP1059291",
+          "url": "https://www.ferguson.com/product/kohler-kohler-clarity-seal-in-yellow-kgp1059291/3642498.html",
+          "match": "exact",
+          "price": 6.64,
+          "manufacturer": "Kohler",
+          "part_number": "GP1059291",
+          "checked_at": "2026-12-11T01:02:03Z",
+          "price_source_store": "Airport Boulevard #1263"
         }
       ],
-      "fit_note": "Yellow seal for compatible Kohler Class Five and Class Six single-flush canisters. Check the tank model."
+      "fit_note": "Yellow seal for compatible Kohler Class Five and Class Six single-flush canisters. Check the tank model.",
+      "manufacturer": "Kohler",
+      "part_number": "GP1059291"
     },
     {
       "slug": "fluidmaster-flapper",
@@ -183,16 +288,36 @@
           "retailer": "Home Depot",
           "price": 5.89,
           "url": "https://www.homedepot.com/p/100584018",
-          "detail": "Fluidmaster 501P21"
+          "detail": "Fluidmaster 501P21",
+          "checked_on": "2026-12-10",
+          "match": "exact"
         },
         {
           "retailer": "Ace Hardware",
           "price": 7.99,
           "url": "https://www.acehardware.com/departments/plumbing/toilets/toilet-repair-parts/4016846",
-          "detail": "Fluidmaster 501P21"
+          "detail": "Fluidmaster 501P21",
+          "match": "exact",
+          "manufacturer": "Fluidmaster",
+          "part_number": "501P21",
+          "checked_at": "2026-12-11T01:00:28Z",
+          "price_source_store": "Breed & Co Central #19140"
+        },
+        {
+          "retailer": "Ferguson",
+          "detail": "Fluidmaster 501P21",
+          "url": "https://www.ferguson.com/product/fluidmaster-2-in.-flapper-in-red-f501p21/279486.html",
+          "match": "exact",
+          "price": 4.91,
+          "manufacturer": "Fluidmaster",
+          "part_number": "501P21",
+          "checked_at": "2026-12-11T01:02:04Z",
+          "price_source_store": "Airport Boulevard #1263"
         }
       ],
-      "fit_note": "Check the flush-valve opening size before buying."
+      "fit_note": "Check the flush-valve opening size before buying.",
+      "manufacturer": "Fluidmaster",
+      "part_number": "501P21"
     },
     {
       "slug": "delta-cartridge",
@@ -212,16 +337,47 @@
           "retailer": "Home Depot",
           "price": 71,
           "url": "https://www.homedepot.com/p/100685949",
-          "detail": "Delta RP46074"
+          "detail": "Delta RP46074",
+          "checked_on": "2026-12-10",
+          "match": "exact"
         },
         {
           "retailer": "Ace Hardware",
           "price": 74.99,
           "url": "https://www.acehardware.com/departments/plumbing/faucet-and-faucet-repair/faucet-stems-and-cartridges/4390985",
-          "detail": "Delta RP46074"
+          "detail": "Delta RP46074",
+          "match": "exact",
+          "manufacturer": "Delta",
+          "part_number": "RP46074",
+          "checked_at": "2026-12-11T00:59:00Z",
+          "price_source_store": "Breed & Co Central #19140"
+        },
+        {
+          "retailer": "Lowe’s",
+          "detail": "Delta RP46074",
+          "url": "https://www.lowes.com/pd/Delta-Plastic-Tub-Shower-Cartridge-Repair-Kit/3353640",
+          "match": "exact",
+          "price": 71.71,
+          "manufacturer": "Delta",
+          "part_number": "RP46074",
+          "checked_at": "2026-12-11T00:58:24Z",
+          "price_source_store": "Central Austin #1727"
+        },
+        {
+          "retailer": "Ferguson",
+          "detail": "Delta RP46074",
+          "url": "https://www.ferguson.com/product/delta-faucet-pressure-balance-cartridge-assembly-for-13-series-and-14-series-drp46074/2879945.html",
+          "match": "exact",
+          "price": 71.01,
+          "manufacturer": "Delta",
+          "part_number": "RP46074",
+          "checked_at": "2026-12-11T01:02:04Z",
+          "price_source_store": "Airport Boulevard #1263"
         }
       ],
-      "fit_note": "Match the existing Delta MultiChoice valve and cartridge. Older Monitor valves can use a different cartridge."
+      "fit_note": "Match the existing Delta MultiChoice valve and cartridge. Older Monitor valves can use a different cartridge.",
+      "manufacturer": "Delta",
+      "part_number": "RP46074"
     },
     {
       "slug": "brasscraft-stop",
@@ -243,16 +399,34 @@
           "retailer": "Home Depot",
           "price": 9.73,
           "url": "https://www.homedepot.com/p/202047059",
-          "detail": "BrassCraft G2CR19X C1"
+          "detail": "BrassCraft G2CR19X C1",
+          "checked_on": "2026-12-10",
+          "match": "exact"
         },
         {
           "retailer": "Ace Hardware",
           "price": 12.99,
           "url": "https://www.acehardware.com/departments/plumbing/valves/shut-off-valves/4322053",
-          "detail": "BrassCraft G2CR19X C1"
+          "detail": "BrassCraft G2CR19X C1",
+          "match": "exact",
+          "manufacturer": "BrassCraft",
+          "part_number": "G2CR19X C1",
+          "checked_at": "2026-12-11T00:59:51Z",
+          "price_source_store": "Breed & Co Central #19140"
+        },
+        {
+          "retailer": "Ferguson",
+          "detail": "BrassCraft G2CR19X C1",
+          "url": "https://www.ferguson.com/product/brasscraft-g2cr19-series-1%2F2-x-3%2F8-in.-compression-x-od-compression-lever-handle-angle-supply-stop-valve-in-chrome-plated-bg2cr19xc1/3869467.html",
+          "match": "exact",
+          "price": null,
+          "manufacturer": "BrassCraft",
+          "part_number": "G2CR19X C1"
         }
       ],
-      "fit_note": "½-inch nominal copper compression inlet and ⅜-inch OD compression outlet. Verify both connections."
+      "fit_note": "½-inch nominal copper compression inlet and ⅜-inch OD compression outlet. Verify both connections.",
+      "manufacturer": "BrassCraft",
+      "part_number": "G2CR19X C1"
     },
     {
       "slug": "expansion-tank",
@@ -272,10 +446,14 @@
           "retailer": "Home Depot",
           "price": 34.42,
           "url": "https://www.homedepot.com/p/330866982",
-          "detail": "Everbilt HDET2G"
+          "detail": "Everbilt HDET2G",
+          "checked_on": "2026-12-10",
+          "match": "exact"
         }
       ],
-      "fit_note": "For potable water systems. Confirm the required capacity and system pressure."
+      "fit_note": "For potable water systems. Confirm the required capacity and system pressure.",
+      "manufacturer": "Everbilt",
+      "part_number": "HDET2G"
     },
     {
       "slug": "elkay-strainer",
@@ -295,16 +473,35 @@
           "retailer": "Home Depot",
           "price": 47.63,
           "url": "https://www.homedepot.com/p/202266928",
-          "detail": "Elkay LK35"
+          "detail": "Elkay LK35",
+          "checked_on": "2026-12-10",
+          "match": "exact"
         },
         {
           "retailer": "Ferguson",
-          "price": null,
+          "price": 65.75,
           "url": "https://www.ferguson.com/product/elkay-3-in.-stainless-steel-basket-strainer-stainless-steel-elk35/43833.html",
-          "detail": "Elkay LK35; contact branch for price"
+          "detail": "Elkay LK35; contact branch for price",
+          "match": "exact",
+          "manufacturer": "Elkay",
+          "part_number": "LK35",
+          "checked_at": "2026-12-11T01:01:04Z",
+          "price_source_store": "Airport Boulevard #1263"
+        },
+        {
+          "retailer": "Ferguson Home",
+          "detail": "Elkay LK35",
+          "url": "https://www.fergusonhome.com/elkay-lk35/s590644?uid=336589",
+          "match": "exact",
+          "price": 65.75,
+          "manufacturer": "Elkay",
+          "part_number": "LK35",
+          "checked_on": "2026-12-10"
         }
       ],
-      "fit_note": "Check the sink opening and tailpiece connection."
+      "fit_note": "Check the sink opening and tailpiece connection.",
+      "manufacturer": "Elkay",
+      "part_number": "LK35"
     },
     {
       "slug": "charlotte-tee",
@@ -326,16 +523,36 @@
           "retailer": "Home Depot",
           "price": 2.21,
           "url": "https://www.homedepot.com/p/203393640",
-          "detail": "Charlotte Pipe PVC004000800HD"
+          "detail": "Charlotte Pipe PVC004000800HD",
+          "checked_on": "2026-12-10",
+          "match": "exact"
         },
         {
           "retailer": "Lowe’s",
           "price": 3.88,
-          "url": "https://www.lowes.com/pd/Charlotte-Pipe-1-1-2-in-dia-PVC-Sanitary-Tee-Fitting/3132813",
-          "detail": "Charlotte Pipe PVC 00400 0800"
+          "url": "https://www.lowes.com/pd/Charlotte-Pipe-1-1-2-in-x-1-1-2-in-dia-PVC-Schedule-40-Hub-Sanitary-Tee-Fitting/3132813",
+          "detail": "Charlotte Pipe PVC 00400 0800",
+          "match": "exact",
+          "manufacturer": "Charlotte Pipe",
+          "part_number": "PVC 00400 0800",
+          "checked_at": "2026-12-11T00:59:42Z",
+          "price_source_store": "Central Austin #1727"
+        },
+        {
+          "retailer": "Ace Hardware",
+          "detail": "Charlotte Pipe PVC 00400 0800",
+          "url": "https://www.acehardware.com/departments/plumbing/pipe-fittings/plastic-fittings/42678",
+          "match": "exact",
+          "price": 4.99,
+          "manufacturer": "Charlotte Pipe",
+          "part_number": "PVC 00400 0800",
+          "checked_at": "2026-12-11T01:01:15Z",
+          "price_source_store": "Breed & Co Central #19140"
         }
       ],
-      "fit_note": "DWV sanitary tee with hub connections. Verify pipe diameter and fitting orientation."
+      "fit_note": "DWV sanitary tee with hub connections. Verify pipe diameter and fitting orientation.",
+      "manufacturer": "Charlotte Pipe",
+      "part_number": "PVC 00400 0800"
     }
   ],
   "suppliers": [
@@ -350,7 +567,8 @@
       "trades": [
         "Plumbing"
       ],
-      "source_url": "https://www.homedepot.com/l/Austin-Mueller-Airport/TX/Austin/78723/6892"
+      "source_url": "https://www.homedepot.com/l/Austin-Mueller-Airport/TX/Austin/78723/6892",
+      "store_id": "6892"
     },
     {
       "slug": "lowes-central",
@@ -363,7 +581,8 @@
       "trades": [
         "Plumbing"
       ],
-      "source_url": "https://www.lowes.com/store/tx-austin/1727"
+      "source_url": "https://www.lowes.com/store/tx-austin/1727",
+      "store_id": "1727"
     },
     {
       "slug": "ferguson-airport",
@@ -376,7 +595,8 @@
       "trades": [
         "Plumbing"
       ],
-      "source_url": "https://www.ferguson.com/store/tx/austin/plumbingpvf-1263"
+      "source_url": "https://www.ferguson.com/store/tx/austin/plumbingpvf-1263",
+      "store_id": "1263"
     },
     {
       "slug": "ace-central",
@@ -389,7 +609,176 @@
       "trades": [
         "Plumbing"
       ],
-      "source_url": "https://westlakehardware.com/store/19140/"
+      "source_url": "https://www.acehardware.com/store-details/19140",
+      "store_id": "19140"
+    },
+    {
+      "slug": "depot-north-austin",
+      "retailer": "Home Depot",
+      "branch": "North Austin",
+      "address": "10515 N Mo Pac Expy, Austin, TX 78759",
+      "phone": "5123381001",
+      "lat": 30.3938069,
+      "lng": -97.73127734,
+      "store_id": "6839",
+      "source_url": "https://www.homedepot.com/l/North-Austin/TX/Austin/78759/6839",
+      "trades": [
+        "Plumbing"
+      ]
+    },
+    {
+      "slug": "depot-south-austin",
+      "retailer": "Home Depot",
+      "branch": "South Austin",
+      "address": "1200 Home Depot Blvd, Sunset Valley, TX 78745",
+      "phone": "5123582410",
+      "lat": 30.22869074,
+      "lng": -97.82469365,
+      "store_id": "6570",
+      "source_url": "https://www.homedepot.com/l/South-Austin/TX/Sunset-Valley/78745/6570",
+      "trades": [
+        "Plumbing"
+      ]
+    },
+    {
+      "slug": "lowes-brodie",
+      "retailer": "Lowe’s",
+      "branch": "S.W. Austin",
+      "address": "6400 Brodie Lane, Austin, TX 78745",
+      "phone": "5128955560",
+      "lat": 30.21948,
+      "lng": -97.82901,
+      "store_id": "2513",
+      "source_url": "https://www.lowes.com/store/tx-austin/2513",
+      "trades": [
+        "Plumbing"
+      ]
+    },
+    {
+      "slug": "lowes-stassney",
+      "retailer": "Lowe’s",
+      "branch": "S.E. Austin",
+      "address": "5510 S IH 35, Austin, TX 78745",
+      "phone": "5124410329",
+      "lat": 30.20167,
+      "lng": -97.76651,
+      "store_id": "0689",
+      "source_url": "https://www.lowes.com/store/TX-Austin/0689",
+      "trades": [
+        "Plumbing"
+      ]
+    },
+    {
+      "slug": "lowes-ne",
+      "retailer": "Lowe’s",
+      "branch": "N.E. Austin",
+      "address": "13000 N I-35 Svc Rd SB Bldg 12, Austin, TX 78753",
+      "phone": "5126340070",
+      "lat": 30.41538,
+      "lng": -97.67518,
+      "store_id": "1725",
+      "source_url": "https://www.lowes.com/store/TX-Austin/1725",
+      "trades": [
+        "Plumbing"
+      ]
+    },
+    {
+      "slug": "lowes-nw",
+      "retailer": "Lowe’s",
+      "branch": "N.W. Austin",
+      "address": "13201 N Ranch Rd 620 Bldg G, Austin, TX 78717",
+      "phone": "5129188777",
+      "lat": 30.4681,
+      "lng": -97.79259,
+      "store_id": "0590",
+      "source_url": "https://www.lowes.com/store/TX-Austin/0590",
+      "trades": [
+        "Plumbing"
+      ]
+    },
+    {
+      "slug": "lowes-round-rock",
+      "retailer": "Lowe’s",
+      "branch": "Round Rock",
+      "address": "120 Sundance Pkwy, Round Rock, TX 78681",
+      "phone": "5126000011",
+      "lat": 30.48498,
+      "lng": -97.67939,
+      "store_id": "0778",
+      "source_url": "https://www.lowes.com/store/TX-Round-Rock/0778",
+      "trades": [
+        "Plumbing"
+      ]
+    },
+    {
+      "slug": "ferguson-st-elmo",
+      "retailer": "Ferguson",
+      "branch": "St Elmo plumbing counter",
+      "address": "700 E St Elmo Road, Austin, TX 78745",
+      "phone": "5126515152",
+      "lat": 30.215517,
+      "lng": -97.758048,
+      "store_id": "0245",
+      "source_url": "https://www.ferguson.com/store/tx/austin/plumbingpvf-0245",
+      "trades": [
+        "Plumbing"
+      ]
+    },
+    {
+      "slug": "ferguson-metropolitan",
+      "retailer": "Ferguson",
+      "branch": "Metropolitan Drive plumbing counter",
+      "address": "10500 Metropolitan Drive, Austin, TX 78758",
+      "phone": "5128372290",
+      "lat": 30.386063,
+      "lng": -97.71743,
+      "store_id": "0030",
+      "source_url": "https://www.ferguson.com/store/tx/austin/plumbingpvf-0030",
+      "trades": [
+        "Plumbing"
+      ]
+    },
+    {
+      "slug": "ace-westlake-hills",
+      "retailer": "Ace Hardware",
+      "branch": "Breed & Co Westlake Hills",
+      "address": "3663 Bee Cave Rd, Austin, TX 78746",
+      "phone": "5123283960",
+      "lat": 30.278812,
+      "lng": -97.807123,
+      "store_id": "19139",
+      "source_url": "https://www.acehardware.com/store-details/19139",
+      "trades": [
+        "Plumbing"
+      ]
+    },
+    {
+      "slug": "depot-se-austin",
+      "retailer": "Home Depot",
+      "branch": "SE Austin",
+      "address": "3600 Interstate Hwy 35 South, Austin, TX 78704",
+      "phone": "5126939811",
+      "lat": 30.223108,
+      "lng": -97.74964,
+      "store_id": "6542",
+      "source_url": "https://www.homedepot.com/l/SE-Austin/TX/Austin/78704/6542",
+      "trades": [
+        "Plumbing"
+      ]
+    },
+    {
+      "slug": "depot-howard",
+      "retailer": "Home Depot",
+      "branch": "Howard Lane",
+      "address": "13309 I-35 North, Austin, TX 78753",
+      "phone": "5129896650",
+      "lat": 30.4216782,
+      "lng": -97.6689177,
+      "store_id": "6553",
+      "source_url": "https://www.homedepot.com/l/Howard-Lane/TX/Austin/78753/6553",
+      "trades": [
+        "Plumbing"
+      ]
     }
   ],
   "checked": "2026-12-10"
