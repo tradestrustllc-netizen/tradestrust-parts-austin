@@ -167,11 +167,16 @@ async function reloadEvidence() {
 }
 async function init(){
   const [snapshot,checks]=await Promise.all([
-    fetch('./catalog.json').then(r=>r.json()),
+    fetch('./catalog.json').then(r=>r.ok?r.json():null).catch(()=>null),
     fetch('./pickup.json').then(r=>r.ok?r.json():[]).catch(()=>[])
   ]);
-  parts=snapshot.parts;shops=snapshot.suppliers;stockRecords=checks;browse();refreshDirectory();
+  if(snapshot?.parts?.length){
+    parts=snapshot.parts;shops=snapshot.suppliers;stockRecords=checks;browse();refreshDirectory();
+    $('findPart').disabled=false;
+  }
   await reloadEvidence();
+  if(!parts.length)throw Error('Catalog unavailable');
+  $('findPart').disabled=false;
   setInterval(()=>{if(document.visibilityState==='visible'){repaint();reloadEvidence()}},60000);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){repaint();reloadEvidence()}});
 }
